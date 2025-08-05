@@ -1,0 +1,177 @@
+import { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { 
+  FigmaLogo, 
+  Image as PhotoshopIcon, 
+  Notebook, 
+  CirclesFour,
+  Palette
+} from 'phosphor-react';
+import profileImage from '@/assets/profile.jpg';
+
+gsap.registerPlugin(ScrollTrigger);
+
+const AboutSection = () => {
+  const sectionRef = useRef<HTMLDivElement>(null);
+  const imageRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const skillsRef = useRef<HTMLDivElement>(null);
+
+  const skills = [
+    { name: 'Figma', Icon: FigmaLogo, color: '#F24E1E' },
+    { name: 'Adobe XD', Icon: CirclesFour, color: '#FF61F6' },
+    { name: 'Photoshop', Icon: Palette, color: '#31A8FF' },
+    { name: 'Notion', Icon: Notebook, color: '#000000' },
+    { name: 'Miro', Icon: CirclesFour, color: '#050038' }
+  ];
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Section fade in
+      gsap.fromTo(sectionRef.current, 
+        { opacity: 0, filter: "blur(10px)" },
+        {
+          opacity: 1,
+          filter: "blur(0px)",
+          duration: 1,
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 80%",
+            end: "bottom 20%"
+          }
+        }
+      );
+
+      // Image animation
+      gsap.fromTo(imageRef.current,
+        { opacity: 0, x: -100, scale: 0.8 },
+        {
+          opacity: 1,
+          x: 0,
+          scale: 1,
+          duration: 1.2,
+          ease: "power2.out",
+          scrollTrigger: {
+            trigger: imageRef.current,
+            start: "top 80%"
+          }
+        }
+      );
+
+      // Content animation
+      gsap.fromTo(contentRef.current?.children || [],
+        { opacity: 0, y: 30 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 0.8,
+          stagger: 0.2,
+          scrollTrigger: {
+            trigger: contentRef.current,
+            start: "top 80%"
+          }
+        }
+      );
+
+      // Skills animation
+      gsap.fromTo(skillsRef.current?.children || [],
+        { opacity: 0, y: 50, scale: 0.8 },
+        {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          duration: 0.6,
+          stagger: 0.1,
+          ease: "back.out(1.7)",
+          scrollTrigger: {
+            trigger: skillsRef.current,
+            start: "top 80%"
+          }
+        }
+      );
+    });
+
+    return () => ctx.revert();
+  }, []);
+
+  return (
+    <section id="about" ref={sectionRef} className="py-20 relative">
+      <div className="container mx-auto px-6">
+        <div className="grid lg:grid-cols-3 gap-12 items-center">
+          
+          {/* Profile Image */}
+          <div ref={imageRef} className="relative group">
+            <div className="relative w-80 h-80 mx-auto">
+              <div className="absolute inset-0 bg-gradient-primary rounded-full opacity-20 group-hover:opacity-40 transition-opacity duration-500"></div>
+              <div className="absolute inset-2 rounded-full overflow-hidden shadow-glow">
+                <img 
+                  src={profileImage}
+                  alt="Tanush Krishna"
+                  className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
+                />
+              </div>
+              <div className="absolute inset-0 rounded-full border-2 border-primary/30 group-hover:border-primary/60 transition-colors duration-500"></div>
+            </div>
+          </div>
+
+          {/* Contact Info */}
+          <div ref={contentRef} className="text-center lg:text-left">
+            <h2 className="text-4xl font-light mb-8 text-glow">About Me</h2>
+            
+            <div className="space-y-6">
+              <div className="glass-card p-6 rounded-2xl">
+                <h3 className="text-lg font-medium text-accent mb-2">Email</h3>
+                <a 
+                  href="mailto:Tanaush.Krishna91@gmail.com"
+                  className="text-muted-foreground hover:text-foreground transition-colors duration-300"
+                >
+                  Tanaush.Krishna91@gmail.com
+                </a>
+              </div>
+              
+              <div className="glass-card p-6 rounded-2xl">
+                <h3 className="text-lg font-medium text-accent mb-2">Phone</h3>
+                <a 
+                  href="tel:+918792024291"
+                  className="text-muted-foreground hover:text-foreground transition-colors duration-300"
+                >
+                  +91 879 202 4291
+                </a>
+              </div>
+            </div>
+
+            <div className="mt-8">
+              <p className="text-muted-foreground leading-relaxed">
+                I'm a passionate UX designer with expertise in creating intuitive, 
+                user-centered digital experiences. I specialize in translating complex 
+                problems into elegant design solutions.
+              </p>
+            </div>
+          </div>
+
+          {/* Skills */}
+          <div>
+            <h3 className="text-2xl font-light mb-8 text-center text-glow">Skills</h3>
+            <div ref={skillsRef} className="grid grid-cols-2 gap-4">
+              {skills.map((skill) => (
+                <div
+                  key={skill.name}
+                  className="skill-icon text-center group cursor-pointer"
+                >
+                  <skill.Icon 
+                    size={32}
+                    className="mx-auto mb-2 text-muted-foreground group-hover:text-foreground transition-colors duration-300"
+                  />
+                  <p className="text-sm font-medium">{skill.name}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default AboutSection;
